@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Куда поехать на море — калькулятор направлений по бюджету</title>
+<style>
+  :root {
+    --bg: #f5f7fa;
+    --surface: #ffffff;
+    --surface-2: #eef1f6;
+    --text: #1c2530;
+    --text-muted: #5b6b7c;
+    --border: #dde3ea;
+    --accent: #2563eb;
+    --accent-text: #ffffff;
+
+    --ok-bg: #e3f8ea;
+    --ok-text: #146c43;
+    --ok-border: #8fd8ab;
+
+    --warn-bg: #fff6da;
+    --warn-text: #8a6100;
+    --warn-border: #f0d174;
+
+    --over-bg: #fde8e8;
+    --over-text: #b3261e;
+    --over-border: #f0a8a5;
+
+    --region-blacksea: #12a594;
+    --region-sea-asia: #4caf50;
+    --region-redsea: #e6543a;
+    --region-mediterranean: #2f7ed8;
+    --region-middleeast: #c99a1e;
+    --region-indianocean: #7c5cd6;
+
+    --shadow: 0 1px 3px rgba(20, 30, 45, 0.08), 0 1px 2px rgba(20, 30, 45, 0.06);
+    --radius: 12px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #10151c;
+      --surface: #1a212c;
+      --surface-2: #212938;
+      --text: #e7edf5;
+      --text-muted: #9aabbd;
+      --border: #2c3646;
+      --accent: #5b8def;
+      --accent-text: #0b1220;
+
+      --ok-bg: #0f2e1d;
+      --ok-text: #6fdb9a;
+      --ok-border: #1f6b41;
+
+      --warn-bg: #362a0a;
+      --warn-text: #f0c65f;
+      --warn-border: #7a5e17;
+
+      --over-bg: #3a1414;
+      --over-text: #ff9d97;
+      --over-border: #8c2f28;
+
+      --region-blacksea: #35c9b8;
+      --region-sea-asia: #6fd074;
+      --region-redsea: #f07a63;
+      --region-mediterranean: #5b9eef;
+      --region-middleeast: #e0b94a;
+      --region-indianocean: #a48af0;
+
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.3);
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  .wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 32px 20px 64px;
+  }
+
+  header.page-head {
+    margin-bottom: 28px;
+  }
+
+  header.page-head h1 {
+    font-size: 1.7rem;
+    margin: 0 0 6px;
+  }
+
+  header.page-head p {
+    color: var(--text-muted);
+    margin: 0;
+    max-width: 720px;
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+
+  .controls-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+
+  .field input,
+  .field select {
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 1rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  .field input:focus,
+  .field select:focus,
+  button:focus-visible,
+  .view-toggle button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .field small {
+    display: block;
+    margin-top: 4px;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+  }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+
+  .toolbar-left, .toolbar-right {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: flex-end;
+  }
+
+  .view-toggle {
+    display: inline-flex;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .view-toggle button {
+    border: none;
+    background: var(--surface-2);
+    color: var(--text);
+    padding: 10px 16px;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+
+  .view-toggle button.active {
+    background: var(--accent);
+    color: var(--accent-text);
+  }
+
+  .summary-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    font-size: 0.92rem;
+    color: var(--text-muted);
+  }
+
+  .summary-bar strong {
+    color: var(--text);
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 14px;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 16px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--card-region-color, var(--accent));
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .card-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin: 0 0 2px;
+  }
+
+  .card-tagline {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    margin: 0;
+  }
+
+  .region-tag {
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 999px;
+    color: #fff;
+    white-space: nowrap;
+    background: var(--card-region-color, var(--accent));
+  }
+
+  .cost-total {
+    font-size: 1.4rem;
+    font-weight: 800;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    width: fit-content;
+  }
+
+  .badge.ok { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-border); }
+  .badge.warn { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-border); }
+  .badge.over { background: var(--over-bg); color: var(--over-text); border-color: var(--over-border); }
+
+  .progress-track {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 999px;
+  }
+
+  .progress-fill.ok { background: var(--ok-text); }
+  .progress-fill.warn { background: var(--warn-text); }
+  .progress-fill.over { background: var(--over-text); }
+
+  .budget-line {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .cost-breakdown {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    border-top: 1px dashed var(--border);
+    padding-top: 10px;
+    display: grid;
+    gap: 4px;
+  }
+
+  .cost-breakdown div {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  details.notes {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+
+  details.notes summary {
+    cursor: pointer;
+    color: var(--text);
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  details.notes dl {
+    margin: 8px 0 0;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 4px 12px;
+  }
+
+  details.notes dt {
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  details.notes dd {
+    margin: 0;
+  }
+
+  table.compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+  }
+
+  table.compare-table th,
+  table.compare-table td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  table.compare-table th {
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+
+  table.compare-table td.num {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .table-scroll {
+    overflow-x: auto;
+  }
+
+  .region-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+  }
+
+  .empty-state {
+    text-align: center;
+    color: var(--text-muted);
+    padding: 40px 20px;
+  }
+
+  footer.disclaimer {
+    margin-top: 28px;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    border-top: 1px solid var(--border);
+    padding-top: 16px;
+  }
+
+  .hidden { display: none !important; }
+
+  @media (max-width: 640px) {
+    .toolbar { flex-direction: column; align-items: stretch; }
+    .toolbar-left, .toolbar-right { flex-direction: column; align-items: stretch; }
+    .summary-bar { flex-direction: column; gap: 6px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page-head">
+    <h1>🏖️ Куда поехать на море — калькулятор направлений по бюджету</h1>
+    <p>Сравните совокупную стоимость поездки группы (перелёт + проживание + питание/доп. расходы) по 7 пляжным направлениям и сразу увидьте, что укладывается в ваш бюджет.</p>
+  </header>
+
+  <section class="panel">
+    <div class="controls-grid">
+      <div class="field">
+        <label for="in-adults">Взрослые</label>
+        <input type="number" id="in-adults" min="1" step="1" value="5">
+      </div>
+      <div class="field">
+        <label for="in-nights">Ночей</label>
+        <input type="number" id="in-nights" min="1" step="1" value="9">
+      </div>
+      <div class="field">
+        <label for="in-budget">Бюджет, ₸</label>
+        <input type="number" id="in-budget" min="0" step="10000" value="5000000">
+      </div>
+      <div class="field">
+        <label for="in-fx">Курс USD/KZT</label>
+        <input type="number" id="in-fx" min="1" step="0.5" value="468">
+        <small>Нацбанк РК, на 09.07.2026</small>
+      </div>
+    </div>
+    <div class="field" style="margin-top:14px; max-width:260px;">
+      <small>Вылет из г. Алматы. Оценки на август 2026.</small>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <div class="field">
+          <label for="in-region">Регион</label>
+          <select id="in-region">
+            <option value="all">Все регионы</option>
+            <option value="blacksea">Черноморье</option>
+            <option value="sea-asia">Юго-Восточная Азия</option>
+            <option value="redsea">Красное море</option>
+            <option value="mediterranean">Средиземное море</option>
+            <option value="middleeast">Ближний Восток</option>
+            <option value="indianocean">Индийский океан</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="in-sort">Сортировка</label>
+          <select id="in-sort">
+            <option value="price-asc">Цена: по возрастанию</option>
+            <option value="price-desc">Цена: по убыванию</option>
+            <option value="remaining-desc">Остаток бюджета: по убыванию</option>
+          </select>
+        </div>
+      </div>
+      <div class="toolbar-right">
+        <div class="field">
+          <label>Вид</label>
+          <div class="view-toggle" role="group" aria-label="Переключение вида">
+            <button type="button" id="btn-view-cards" class="active">Карточки</button>
+            <button type="button" id="btn-view-table">Таблица</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="legend" id="legend"></div>
+  </section>
+
+  <section class="panel">
+    <div class="summary-bar" id="summary-bar"></div>
+  </section>
+
+  <section id="cards-view"></section>
+  <section id="table-view" class="hidden panel table-scroll"></section>
+
+  <footer class="disclaimer">
+    Все стоимостные оценки приблизительны и собраны из открытых агрегаторов авиабилетов и отелей на июль 2026 года; курс USD/KZT — Национальный банк РК на 09.07.2026. Цены на авиабилеты меняются ежедневно, сезонность влияет на реальную доступность и стоимость размещения. Инструмент не бронирует туры и не заменяет проверку актуальных цен перед покупкой. Расчёт номеров использует упрощение «⌈взрослые / 2⌉» и не учитывает трёхместные номера или доплату за одноместное размещение.
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var REGIONS = {
+    "blacksea": { label: "Черноморье", color: "var(--region-blacksea)" },
+    "sea-asia": { label: "Юго-Восточная Азия", color: "var(--region-sea-asia)" },
+    "redsea": { label: "Красное море", color: "var(--region-redsea)" },
+    "mediterranean": { label: "Средиземное море", color: "var(--region-mediterranean)" },
+    "middleeast": { label: "Ближний Восток", color: "var(--region-middleeast)" },
+    "indianocean": { label: "Индийский океан", color: "var(--region-indianocean)" }
+  };
+
+  var destinations = [
+    {
+      id: "batumi", name: "Батуми, Грузия", flag: "🇬🇪", region: "blacksea",
+      tagline: "Тёплое море и невысокие горы рядом",
+      flightKZT: 160000, hotelUSD: 65, dailyUSD: 35,
+      hotelTier: "Отель 4★ у моря",
+      weather: "~+28°C, солнечно, редкие дожди",
+      visa: "Виза не требуется гражданам РК",
+      flightTime: "~3–5 ч (прямой или с пересадкой)"
+    },
+    {
+      id: "nhatrang", name: "Нячанг / Фукуок, Вьетнам", flag: "🇻🇳", region: "sea-asia",
+      tagline: "Тёплое море и доступный сервис",
+      flightKZT: 220000, hotelUSD: 70, dailyUSD: 35,
+      hotelTier: "Отель 4★, завтрак включён",
+      weather: "~+30°C, возможен сезон дождей в августе",
+      visa: "Безвизово до 15 дней (уточнить условия для группы)",
+      flightTime: "~8–9 ч с пересадкой"
+    },
+    {
+      id: "hurghada", name: "Хургада, Египет", flag: "🇪🇬", region: "redsea",
+      tagline: "Дайвинг и всё включено по системе Ultra AI",
+      flightKZT: 250000, hotelUSD: 110, dailyUSD: 15,
+      hotelTier: "Отель 5★ Ultra All Inclusive",
+      weather: "~+35°C, сухо и солнечно",
+      visa: "Виза по прилёту / электронная виза",
+      flightTime: "~6–7 ч с пересадкой"
+    },
+    {
+      id: "phuket", name: "Пхукет, Таиланд", flag: "🇹🇭", region: "sea-asia",
+      tagline: "Тропические пляжи и разнообразный отдых",
+      flightKZT: 250000, hotelUSD: 90, dailyUSD: 40,
+      hotelTier: "Отель 4★, завтрак включён",
+      weather: "~+29°C, сезон дождей, возможны ливни",
+      visa: "Безвизово до 30 дней",
+      flightTime: "~9–10 ч с пересадкой"
+    },
+    {
+      id: "antalya", name: "Анталья, Турция", flag: "🇹🇷", region: "mediterranean",
+      tagline: "Классика пляжного отдыха all inclusive",
+      flightKZT: 200000, hotelUSD: 180, dailyUSD: 15,
+      hotelTier: "Отель 5★ Ultra All Inclusive",
+      weather: "~+32°C, солнечно и сухо",
+      visa: "Виза не требуется",
+      flightTime: "~5 ч (прямой)"
+    },
+    {
+      id: "dubai", name: "Дубай, ОАЭ", flag: "🇦🇪", region: "middleeast",
+      tagline: "Городской комфорт и пляжи в одном месте",
+      flightKZT: 170000, hotelUSD: 100, dailyUSD: 80,
+      hotelTier: "Отель 4★",
+      weather: "~+38…+40°C, очень жарко и влажно",
+      visa: "Безвизово до 30 дней",
+      flightTime: "~4 ч (прямой)"
+    },
+    {
+      id: "maldives", name: "Мальдивы (гестхаус)", flag: "🇲🇻", region: "indianocean",
+      tagline: "Бунгало у бирюзовой лагуны, бюджетный формат",
+      flightKZT: 350000, hotelUSD: 150, dailyUSD: 55,
+      hotelTier: "Гестхаус 3–4★ на местном острове",
+      weather: "~+30°C, стабильно тепло круглый год",
+      visa: "Виза по прилёту бесплатно",
+      flightTime: "~10–12 ч с пересадками"
+    }
+  ];
+
+  var els = {
+    adults: document.getElementById("in-adults"),
+    nights: document.getElementById("in-nights"),
+    budget: document.getElementById("in-budget"),
+    fx: document.getElementById("in-fx"),
+    region: document.getElementById("in-region"),
+    sort: document.getElementById("in-sort"),
+    btnCards: document.getElementById("btn-view-cards"),
+    btnTable: document.getElementById("btn-view-table"),
+    cardsView: document.getElementById("cards-view"),
+    tableView: document.getElementById("table-view"),
+    summaryBar: document.getElementById("summary-bar"),
+    legend: document.getElementById("legend")
+  };
+
+  var currentView = "cards";
+
+  var numberFmt = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 0 });
+
+  function tenge(n) {
+    return numberFmt.format(Math.round(n)) + " ₸";
+  }
+
+  function clampPositiveInt(value, fallback) {
+    var n = parseInt(value, 10);
+    if (isNaN(n) || n < 1) return fallback;
+    return n;
+  }
+
+  function clampNonNegative(value, fallback) {
+    var n = parseFloat(value);
+    if (isNaN(n) || n < 0) return fallback;
+    return n;
+  }
+
+  function clampPositive(value, fallback) {
+    var n = parseFloat(value);
+    if (isNaN(n) || n <= 0) return fallback;
+    return n;
+  }
+
+  function computeForDestination(dest, adults, nights, fx, budget) {
+    var rooms = Math.ceil(adults / 2);
+    var flightCost = dest.flightKZT * adults;
+    var hotelCost = rooms * dest.hotelUSD * fx * nights;
+    var dailyCost = adults * nights * dest.dailyUSD * fx;
+    var total = flightCost + hotelCost + dailyCost;
+    var percent = budget > 0 ? (total / budget) * 100 : (total > 0 ? Infinity : 0);
+    var remaining = budget - total;
+
+    var status;
+    if (percent <= 75) status = "ok";
+    else if (percent <= 100) status = "warn";
+    else status = "over";
+
+    return {
+      dest: dest,
+      rooms: rooms,
+      nights: nights,
+      flightCost: flightCost,
+      hotelCost: hotelCost,
+      dailyCost: dailyCost,
+      total: total,
+      percent: percent,
+      remaining: remaining,
+      status: status
+    };
+  }
+
+  var STATUS_LABEL = { ok: "В бюджете", warn: "Близко к лимиту", over: "Превышает бюджет" };
+  var STATUS_ICON = { ok: "✓", warn: "!", over: "✕" };
+
+  function buildLegend() {
+    var html = "";
+    Object.keys(REGIONS).forEach(function (key) {
+      var r = REGIONS[key];
+      html += '<span class="legend-item"><span class="legend-dot" style="background:' + r.color + '"></span>' + r.label + "</span>";
+    });
+    els.legend.innerHTML = html;
+  }
+
+  function renderCards(list) {
+    if (list.length === 0) {
+      els.cardsView.innerHTML = '<div class="panel empty-state">Нет направлений, соответствующих выбранному фильтру.</div>';
+      return;
+    }
+    var html = '<div class="cards-grid">';
+    list.forEach(function (r) {
+      var d = r.dest;
+      var region = REGIONS[d.region];
+      var remainingLabel = r.remaining >= 0
+        ? "Остаток: " + tenge(r.remaining)
+        : "Перебор: " + tenge(Math.abs(r.remaining));
+      html += ''
+        + '<article class="card" style="--card-region-color:' + region.color + '">'
+        + '  <div class="card-head">'
+        + '    <div>'
+        + '      <h3 class="card-title">' + d.flag + " " + d.name + "</h3>"
+        + '      <p class="card-tagline">' + d.tagline + "</p>"
+        + "    </div>"
+        + '    <span class="region-tag" style="background:' + region.color + '">' + region.label + "</span>"
+        + "  </div>"
+        + '  <div class="cost-total">' + tenge(r.total) + "</div>"
+        + '  <span class="badge ' + r.status + '">' + STATUS_ICON[r.status] + " " + STATUS_LABEL[r.status] + "</span>"
+        + '  <div class="progress-track"><div class="progress-fill ' + r.status + '" style="width:' + Math.min(r.percent, 100) + '%"></div></div>'
+        + '  <div class="budget-line"><span>' + (isFinite(r.percent) ? r.percent.toFixed(0) : "∞") + "% бюджета</span><span>" + remainingLabel + "</span></div>"
+        + '  <div class="cost-breakdown">'
+        + '    <div><span>Перелёт (группа)</span><span>' + tenge(r.flightCost) + '</span></div>'
+        + '    <div><span>Проживание (' + r.rooms + ' ном. × ' + r.nights + ' ноч.)</span><span>' + tenge(r.hotelCost) + '</span></div>'
+        + '    <div><span>Питание/расходы (группа × дни)</span><span>' + tenge(r.dailyCost) + '</span></div>'
+        + '  </div>'
+        + '  <details class="notes">'
+        + '    <summary>Детали направления</summary>'
+        + '    <dl>'
+        + '      <dt>Отель</dt><dd>' + d.hotelTier + '</dd>'
+        + '      <dt>Погода</dt><dd>' + d.weather + '</dd>'
+        + '      <dt>Виза</dt><dd>' + d.visa + '</dd>'
+        + '      <dt>Перелёт</dt><dd>' + d.flightTime + '</dd>'
+        + '    </dl>'
+        + '  </details>'
+        + "</article>";
+    });
+    html += "</div>";
+    els.cardsView.innerHTML = html;
+  }
+
+  function renderTable(list) {
+    if (list.length === 0) {
+      els.tableView.innerHTML = '<div class="empty-state">Нет направлений, соответствующих выбранному фильтру.</div>';
+      return;
+    }
+    var html = '<table class="compare-table"><thead><tr>'
+      + "<th>Направление</th><th>Регион</th><th>Итого</th><th>Статус</th>"
+      + "<th>% бюджета</th><th>Остаток / перебор</th><th>Отель</th><th>Погода</th><th>Виза</th><th>Перелёт</th>"
+      + "</tr></thead><tbody>";
+    list.forEach(function (r) {
+      var d = r.dest;
+      var region = REGIONS[d.region];
+      var remainingLabel = r.remaining >= 0 ? tenge(r.remaining) : "−" + tenge(Math.abs(r.remaining));
+      html += "<tr>"
+        + "<td>" + d.flag + " " + d.name + "</td>"
+        + '<td><span class="region-chip"><span class="legend-dot" style="background:' + region.color + '"></span>' + region.label + "</span></td>"
+        + '<td class="num">' + tenge(r.total) + "</td>"
+        + '<td><span class="badge ' + r.status + '">' + STATUS_ICON[r.status] + " " + STATUS_LABEL[r.status] + "</span></td>"
+        + '<td class="num">' + (isFinite(r.percent) ? r.percent.toFixed(0) + "%" : "∞") + "</td>"
+        + '<td class="num">' + remainingLabel + "</td>"
+        + "<td>" + d.hotelTier + "</td>"
+        + "<td>" + d.weather + "</td>"
+        + "<td>" + d.visa + "</td>"
+        + "<td>" + d.flightTime + "</td>"
+        + "</tr>";
+    });
+    html += "</tbody></table>";
+    els.tableView.innerHTML = html;
+  }
+
+  function renderSummary(list, rooms) {
+    var inBudget = list.filter(function (r) { return r.status === "ok"; }).length;
+    els.summaryBar.innerHTML = ""
+      + "<span>Показано направлений: <strong>" + list.length + "</strong></span>"
+      + "<span>Укладываются в бюджет: <strong>" + inBudget + " из " + list.length + "</strong></span>"
+      + "<span>Номеров на группу: <strong>" + rooms + "</strong></span>";
+  }
+
+  function sortList(list, mode) {
+    var sorted = list.slice();
+    if (mode === "price-asc") {
+      sorted.sort(function (a, b) { return a.total - b.total; });
+    } else if (mode === "price-desc") {
+      sorted.sort(function (a, b) { return b.total - a.total; });
+    } else if (mode === "remaining-desc") {
+      sorted.sort(function (a, b) { return b.remaining - a.remaining; });
+    }
+    return sorted;
+  }
+
+  function update() {
+    var adults = clampPositiveInt(els.adults.value, 1);
+    var nights = clampPositiveInt(els.nights.value, 1);
+    var budget = clampNonNegative(els.budget.value, 0);
+    var fx = clampPositive(els.fx.value, 1);
+    var regionFilter = els.region.value;
+    var sortMode = els.sort.value;
+
+    var results = destinations
+      .filter(function (d) { return regionFilter === "all" || d.region === regionFilter; })
+      .map(function (d) { return computeForDestination(d, adults, nights, fx, budget); });
+
+    results = sortList(results, sortMode);
+
+    var rooms = Math.ceil(adults / 2);
+
+    renderSummary(results, rooms);
+    renderCards(results);
+    renderTable(results);
+  }
+
+  function setView(view) {
+    currentView = view;
+    var isCards = view === "cards";
+    els.cardsView.classList.toggle("hidden", !isCards);
+    els.tableView.classList.toggle("hidden", isCards);
+    els.btnCards.classList.toggle("active", isCards);
+    els.btnTable.classList.toggle("active", !isCards);
+  }
+
+  [els.adults, els.nights, els.budget, els.fx, els.region, els.sort].forEach(function (el) {
+    el.addEventListener("input", update);
+    el.addEventListener("change", update);
+  });
+
+  els.btnCards.addEventListener("click", function () { setView("cards"); });
+  els.btnTable.addEventListener("click", function () { setView("table"); });
+
+  buildLegend();
+  setView("cards");
+  update();
+})();
+</script>
+</body>
+</html>
