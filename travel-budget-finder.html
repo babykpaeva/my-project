@@ -33,6 +33,7 @@
     --region-mediterranean: #2f7ed8;
     --region-middleeast: #c99a1e;
     --region-indianocean: #7c5cd6;
+    --region-centralasia: #b8562f;
 
     --shadow: 0 1px 3px rgba(20, 30, 45, 0.08), 0 1px 2px rgba(20, 30, 45, 0.06);
     --radius: 12px;
@@ -67,6 +68,7 @@
       --region-mediterranean: #5b9eef;
       --region-middleeast: #e0b94a;
       --region-indianocean: #a48af0;
+      --region-centralasia: #e08a5f;
 
       --shadow: 0 1px 3px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.3);
     }
@@ -165,6 +167,37 @@
     flex-wrap: wrap;
     gap: 16px;
     align-items: flex-end;
+  }
+
+  .search-field {
+    max-width: 480px;
+  }
+
+  .search-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .search-row input {
+    flex: 1;
+    padding: 10px 12px;
+    font-size: 1rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  .search-row button {
+    border: none;
+    background: var(--accent);
+    color: var(--accent-text);
+    padding: 10px 18px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    border-radius: 8px;
+    cursor: pointer;
+    white-space: nowrap;
   }
 
   .view-toggle {
@@ -421,7 +454,7 @@
 
   <header class="page-head">
     <h1>🏖️ Куда поехать на море — калькулятор направлений по бюджету</h1>
-    <p>Сравните совокупную стоимость поездки группы (перелёт + проживание + питание/доп. расходы) по 7 пляжным направлениям и сразу увидьте, что укладывается в ваш бюджет.</p>
+    <p>Сравните совокупную стоимость поездки группы (перелёт + проживание + питание/доп. расходы) по пляжным и экскурсионным направлениям и сразу увидьте, что укладывается в ваш бюджет.</p>
   </header>
 
   <section class="panel">
@@ -431,8 +464,13 @@
         <input type="number" id="in-adults" min="1" step="1" value="5">
       </div>
       <div class="field">
-        <label for="in-nights">Ночей</label>
-        <input type="number" id="in-nights" min="1" step="1" value="9">
+        <label for="in-start-date">Дата выезда</label>
+        <input type="date" id="in-start-date" value="2026-08-01">
+      </div>
+      <div class="field">
+        <label for="in-end-date">Дата возвращения</label>
+        <input type="date" id="in-end-date" value="2026-08-10">
+        <small id="nights-hint"></small>
       </div>
       <div class="field">
         <label for="in-budget">Бюджет, ₸</label>
@@ -459,8 +497,26 @@
   </section>
 
   <section class="panel">
+    <div class="field search-field">
+      <label for="in-search">Поиск направления</label>
+      <div class="search-row">
+        <input type="text" id="in-search" placeholder="Например, Турция, Дубай, пляж...">
+        <button type="button" id="btn-search">🔍 Найти</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
     <div class="toolbar">
       <div class="toolbar-left">
+        <div class="field">
+          <label for="in-type">Вид отдыха</label>
+          <select id="in-type">
+            <option value="all">Все виды</option>
+            <option value="beach">Пляжный</option>
+            <option value="excursion">Экскурсионный</option>
+          </select>
+        </div>
         <div class="field">
           <label for="in-region">Регион</label>
           <select id="in-region">
@@ -471,6 +527,7 @@
             <option value="mediterranean">Средиземное море</option>
             <option value="middleeast">Ближний Восток</option>
             <option value="indianocean">Индийский океан</option>
+            <option value="centralasia">Центральная Азия</option>
           </select>
         </div>
         <div class="field">
@@ -528,7 +585,13 @@
     "redsea": { label: "Красное море", color: "var(--region-redsea)" },
     "mediterranean": { label: "Средиземное море", color: "var(--region-mediterranean)" },
     "middleeast": { label: "Ближний Восток", color: "var(--region-middleeast)" },
-    "indianocean": { label: "Индийский океан", color: "var(--region-indianocean)" }
+    "indianocean": { label: "Индийский океан", color: "var(--region-indianocean)" },
+    "centralasia": { label: "Центральная Азия", color: "var(--region-centralasia)" }
+  };
+
+  var TRIP_TYPES = {
+    "beach": "Пляжный",
+    "excursion": "Экскурсионный"
   };
 
   var DEPARTURE_CITIES = {
@@ -539,7 +602,7 @@
 
   var destinations = [
     {
-      id: "batumi", name: "Батуми, Грузия", flag: "🇬🇪", region: "blacksea",
+      id: "batumi", name: "Батуми, Грузия", flag: "🇬🇪", region: "blacksea", type: "beach",
       tagline: "Тёплое море и невысокие горы рядом",
       flightKZT: 160000, hotelUSD: 65, dailyUSD: 35, stars: 4,
       hotelTier: "Отель 4★ у моря",
@@ -548,7 +611,7 @@
       flightTime: "~3–5 ч (прямой или с пересадкой)"
     },
     {
-      id: "nhatrang", name: "Нячанг / Фукуок, Вьетнам", flag: "🇻🇳", region: "sea-asia",
+      id: "nhatrang", name: "Нячанг / Фукуок, Вьетнам", flag: "🇻🇳", region: "sea-asia", type: "beach",
       tagline: "Тёплое море и доступный сервис",
       flightKZT: 220000, hotelUSD: 70, dailyUSD: 35, stars: 4,
       hotelTier: "Отель 4★, завтрак включён",
@@ -557,7 +620,7 @@
       flightTime: "~8–9 ч с пересадкой"
     },
     {
-      id: "hurghada", name: "Хургада, Египет", flag: "🇪🇬", region: "redsea",
+      id: "hurghada", name: "Хургада, Египет", flag: "🇪🇬", region: "redsea", type: "beach",
       tagline: "Дайвинг и всё включено по системе Ultra AI",
       flightKZT: 250000, hotelUSD: 110, dailyUSD: 15, stars: 5,
       hotelTier: "Отель 5★ Ultra All Inclusive",
@@ -566,7 +629,7 @@
       flightTime: "~6–7 ч с пересадкой"
     },
     {
-      id: "phuket", name: "Пхукет, Таиланд", flag: "🇹🇭", region: "sea-asia",
+      id: "phuket", name: "Пхукет, Таиланд", flag: "🇹🇭", region: "sea-asia", type: "beach",
       tagline: "Тропические пляжи и разнообразный отдых",
       flightKZT: 250000, hotelUSD: 90, dailyUSD: 40, stars: 4,
       hotelTier: "Отель 4★, завтрак включён",
@@ -575,7 +638,7 @@
       flightTime: "~9–10 ч с пересадкой"
     },
     {
-      id: "antalya", name: "Анталья, Турция", flag: "🇹🇷", region: "mediterranean",
+      id: "antalya", name: "Анталья, Турция", flag: "🇹🇷", region: "mediterranean", type: "beach",
       tagline: "Классика пляжного отдыха all inclusive",
       flightKZT: 200000, hotelUSD: 180, dailyUSD: 15, stars: 5,
       hotelTier: "Отель 5★ Ultra All Inclusive",
@@ -584,7 +647,7 @@
       flightTime: "~5 ч (прямой)"
     },
     {
-      id: "dubai", name: "Дубай, ОАЭ", flag: "🇦🇪", region: "middleeast",
+      id: "dubai", name: "Дубай, ОАЭ", flag: "🇦🇪", region: "middleeast", type: "beach",
       tagline: "Городской комфорт и пляжи в одном месте",
       flightKZT: 170000, hotelUSD: 100, dailyUSD: 80, stars: 4,
       hotelTier: "Отель 4★",
@@ -593,22 +656,54 @@
       flightTime: "~4 ч (прямой)"
     },
     {
-      id: "maldives", name: "Мальдивы (гестхаус)", flag: "🇲🇻", region: "indianocean",
+      id: "maldives", name: "Мальдивы (гестхаус)", flag: "🇲🇻", region: "indianocean", type: "beach",
       tagline: "Бунгало у бирюзовой лагуны, бюджетный формат",
       flightKZT: 350000, hotelUSD: 150, dailyUSD: 55, stars: 3,
       hotelTier: "Гестхаус 3–4★ на местном острове",
       weather: "~+30°C, стабильно тепло круглый год",
       visa: "Виза по прилёту бесплатно",
       flightTime: "~10–12 ч с пересадками"
+    },
+    {
+      id: "tbilisi", name: "Тбилиси, Грузия", flag: "🇬🇪", region: "blacksea", type: "excursion",
+      tagline: "Старый город, винные погреба и горные пейзажи",
+      flightKZT: 160000, hotelUSD: 60, dailyUSD: 40, stars: 4,
+      hotelTier: "Отель 4★ в центре города",
+      weather: "~+27°C, комфортно для прогулок",
+      visa: "Виза не требуется гражданам РК",
+      flightTime: "~3–5 ч (прямой или с пересадкой)"
+    },
+    {
+      id: "istanbul", name: "Стамбул, Турция", flag: "🇹🇷", region: "mediterranean", type: "excursion",
+      tagline: "Босфор, базары и архитектура на стыке континентов",
+      flightKZT: 190000, hotelUSD: 90, dailyUSD: 45, stars: 4,
+      hotelTier: "Отель 4★ в историческом центре",
+      weather: "~+29°C, солнечно",
+      visa: "Виза не требуется",
+      flightTime: "~5–6 ч (прямой или с пересадкой)"
+    },
+    {
+      id: "samarkand", name: "Самарканд и Бухара, Узбекистан", flag: "🇺🇿", region: "centralasia", type: "excursion",
+      tagline: "Древние медресе и города Шёлкового пути",
+      flightKZT: 90000, hotelUSD: 45, dailyUSD: 30, stars: 4,
+      hotelTier: "Отель 4★ в историческом центре",
+      weather: "~+33°C, сухо и жарко",
+      visa: "Виза не требуется гражданам РК",
+      flightTime: "~2 ч (прямой)"
     }
   ];
 
   var els = {
     adults: document.getElementById("in-adults"),
-    nights: document.getElementById("in-nights"),
+    startDate: document.getElementById("in-start-date"),
+    endDate: document.getElementById("in-end-date"),
+    nightsHint: document.getElementById("nights-hint"),
     budget: document.getElementById("in-budget"),
     fx: document.getElementById("in-fx"),
     departure: document.getElementById("in-departure"),
+    search: document.getElementById("in-search"),
+    searchBtn: document.getElementById("btn-search"),
+    type: document.getElementById("in-type"),
     region: document.getElementById("in-region"),
     stars: document.getElementById("in-stars"),
     sort: document.getElementById("in-sort"),
@@ -638,6 +733,15 @@
     var n = parseFloat(value);
     if (isNaN(n) || n < 0) return fallback;
     return n;
+  }
+
+  function nightsBetween(startValue, endValue) {
+    var start = new Date(startValue);
+    var end = new Date(endValue);
+    if (isNaN(start.getTime()) || isNaN(end.getTime())) return 1;
+    var msPerDay = 24 * 60 * 60 * 1000;
+    var diff = Math.round((end.getTime() - start.getTime()) / msPerDay);
+    return diff >= 1 ? diff : 1;
   }
 
   function clampPositive(value, fallback) {
@@ -707,7 +811,7 @@
         + '  <div class="card-head">'
         + '    <div>'
         + '      <h3 class="card-title">' + d.flag + " " + d.name + "</h3>"
-        + '      <p class="card-tagline">' + d.tagline + "</p>"
+        + '      <p class="card-tagline">' + (d.type === "beach" ? "🏖️" : "🏛️") + " " + TRIP_TYPES[d.type] + " · " + d.tagline + "</p>"
         + "    </div>"
         + '    <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">'
         + '      <span class="region-tag" style="background:' + region.color + '">' + region.label + "</span>"
@@ -744,7 +848,7 @@
       return;
     }
     var html = '<table class="compare-table"><thead><tr>'
-      + "<th>Направление</th><th>Регион</th><th>Категория</th><th>Итого</th><th>Статус</th>"
+      + "<th>Направление</th><th>Вид</th><th>Регион</th><th>Категория</th><th>Итого</th><th>Статус</th>"
       + "<th>% бюджета</th><th>Остаток / перебор</th><th>Отель</th><th>Погода</th><th>Виза</th><th>Перелёт</th>"
       + "</tr></thead><tbody>";
     list.forEach(function (r) {
@@ -753,6 +857,7 @@
       var remainingLabel = r.remaining >= 0 ? tenge(r.remaining) : "−" + tenge(Math.abs(r.remaining));
       html += "<tr>"
         + "<td>" + d.flag + " " + d.name + "</td>"
+        + "<td>" + (d.type === "beach" ? "🏖️" : "🏛️") + " " + TRIP_TYPES[d.type] + "</td>"
         + '<td><span class="region-chip"><span class="legend-dot" style="background:' + region.color + '"></span>' + region.label + "</span></td>"
         + '<td title="' + d.stars + '★">' + starsText(d.stars) + "</td>"
         + '<td class="num">' + tenge(r.total) + "</td>"
@@ -792,18 +897,28 @@
 
   function update() {
     var adults = clampPositiveInt(els.adults.value, 1);
-    var nights = clampPositiveInt(els.nights.value, 1);
+    var nights = nightsBetween(els.startDate.value, els.endDate.value);
+    els.nightsHint.textContent = nights + (nights === 1 ? " ночь" : nights < 5 ? " ночи" : " ночей");
     var budget = clampNonNegative(els.budget.value, 0);
     var fx = clampPositive(els.fx.value, 1);
     var departureCity = DEPARTURE_CITIES[els.departure.value] ? els.departure.value : "almaty";
     var departureMultiplier = DEPARTURE_CITIES[departureCity].multiplier;
+    var typeFilter = els.type.value;
     var regionFilter = els.region.value;
     var starsFilter = els.stars.value;
     var sortMode = els.sort.value;
+    var searchQuery = els.search.value.trim().toLowerCase();
 
     var results = destinations
+      .filter(function (d) { return typeFilter === "all" || d.type === typeFilter; })
       .filter(function (d) { return regionFilter === "all" || d.region === regionFilter; })
       .filter(function (d) { return starsFilter === "all" || d.stars === parseInt(starsFilter, 10); })
+      .filter(function (d) {
+        if (!searchQuery) return true;
+        return d.name.toLowerCase().indexOf(searchQuery) !== -1
+          || d.tagline.toLowerCase().indexOf(searchQuery) !== -1
+          || REGIONS[d.region].label.toLowerCase().indexOf(searchQuery) !== -1;
+      })
       .map(function (d) { return computeForDestination(d, adults, nights, fx, budget, departureMultiplier); });
 
     results = sortList(results, sortMode);
@@ -824,9 +939,14 @@
     els.btnTable.classList.toggle("active", !isCards);
   }
 
-  [els.adults, els.nights, els.budget, els.fx, els.departure, els.region, els.stars, els.sort].forEach(function (el) {
+  [els.adults, els.startDate, els.endDate, els.budget, els.fx, els.departure, els.type, els.region, els.stars, els.sort, els.search].forEach(function (el) {
     el.addEventListener("input", update);
     el.addEventListener("change", update);
+  });
+
+  els.searchBtn.addEventListener("click", update);
+  els.search.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") update();
   });
 
   els.btnCards.addEventListener("click", function () { setView("cards"); });
