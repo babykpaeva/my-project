@@ -443,9 +443,18 @@
         <input type="number" id="in-fx" min="1" step="0.5" value="468">
         <small>Нацбанк РК, на 09.07.2026</small>
       </div>
+      <div class="field">
+        <label for="in-departure">Город вылета</label>
+        <select id="in-departure">
+          <option value="almaty">Алматы</option>
+          <option value="astana">Астана</option>
+          <option value="shymkent">Шымкент</option>
+        </select>
+        <small>Стоимость перелёта пересчитывается под город вылета</small>
+      </div>
     </div>
     <div class="field" style="margin-top:14px; max-width:260px;">
-      <small>Вылет из г. Алматы. Оценки на август 2026.</small>
+      <small>Оценки на август 2026.</small>
     </div>
   </section>
 
@@ -462,6 +471,15 @@
             <option value="mediterranean">Средиземное море</option>
             <option value="middleeast">Ближний Восток</option>
             <option value="indianocean">Индийский океан</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="in-stars">Категория отеля</label>
+          <select id="in-stars">
+            <option value="all">Любая категория</option>
+            <option value="3">3★</option>
+            <option value="4">4★</option>
+            <option value="5">5★</option>
           </select>
         </div>
         <div class="field">
@@ -513,11 +531,17 @@
     "indianocean": { label: "Индийский океан", color: "var(--region-indianocean)" }
   };
 
+  var DEPARTURE_CITIES = {
+    "almaty": { label: "Алматы", multiplier: 1.0 },
+    "astana": { label: "Астана", multiplier: 1.15 },
+    "shymkent": { label: "Шымкент", multiplier: 1.05 }
+  };
+
   var destinations = [
     {
       id: "batumi", name: "Батуми, Грузия", flag: "🇬🇪", region: "blacksea",
       tagline: "Тёплое море и невысокие горы рядом",
-      flightKZT: 160000, hotelUSD: 65, dailyUSD: 35,
+      flightKZT: 160000, hotelUSD: 65, dailyUSD: 35, stars: 4,
       hotelTier: "Отель 4★ у моря",
       weather: "~+28°C, солнечно, редкие дожди",
       visa: "Виза не требуется гражданам РК",
@@ -526,7 +550,7 @@
     {
       id: "nhatrang", name: "Нячанг / Фукуок, Вьетнам", flag: "🇻🇳", region: "sea-asia",
       tagline: "Тёплое море и доступный сервис",
-      flightKZT: 220000, hotelUSD: 70, dailyUSD: 35,
+      flightKZT: 220000, hotelUSD: 70, dailyUSD: 35, stars: 4,
       hotelTier: "Отель 4★, завтрак включён",
       weather: "~+30°C, возможен сезон дождей в августе",
       visa: "Безвизово до 15 дней (уточнить условия для группы)",
@@ -535,7 +559,7 @@
     {
       id: "hurghada", name: "Хургада, Египет", flag: "🇪🇬", region: "redsea",
       tagline: "Дайвинг и всё включено по системе Ultra AI",
-      flightKZT: 250000, hotelUSD: 110, dailyUSD: 15,
+      flightKZT: 250000, hotelUSD: 110, dailyUSD: 15, stars: 5,
       hotelTier: "Отель 5★ Ultra All Inclusive",
       weather: "~+35°C, сухо и солнечно",
       visa: "Виза по прилёту / электронная виза",
@@ -544,7 +568,7 @@
     {
       id: "phuket", name: "Пхукет, Таиланд", flag: "🇹🇭", region: "sea-asia",
       tagline: "Тропические пляжи и разнообразный отдых",
-      flightKZT: 250000, hotelUSD: 90, dailyUSD: 40,
+      flightKZT: 250000, hotelUSD: 90, dailyUSD: 40, stars: 4,
       hotelTier: "Отель 4★, завтрак включён",
       weather: "~+29°C, сезон дождей, возможны ливни",
       visa: "Безвизово до 30 дней",
@@ -553,7 +577,7 @@
     {
       id: "antalya", name: "Анталья, Турция", flag: "🇹🇷", region: "mediterranean",
       tagline: "Классика пляжного отдыха all inclusive",
-      flightKZT: 200000, hotelUSD: 180, dailyUSD: 15,
+      flightKZT: 200000, hotelUSD: 180, dailyUSD: 15, stars: 5,
       hotelTier: "Отель 5★ Ultra All Inclusive",
       weather: "~+32°C, солнечно и сухо",
       visa: "Виза не требуется",
@@ -562,7 +586,7 @@
     {
       id: "dubai", name: "Дубай, ОАЭ", flag: "🇦🇪", region: "middleeast",
       tagline: "Городской комфорт и пляжи в одном месте",
-      flightKZT: 170000, hotelUSD: 100, dailyUSD: 80,
+      flightKZT: 170000, hotelUSD: 100, dailyUSD: 80, stars: 4,
       hotelTier: "Отель 4★",
       weather: "~+38…+40°C, очень жарко и влажно",
       visa: "Безвизово до 30 дней",
@@ -571,7 +595,7 @@
     {
       id: "maldives", name: "Мальдивы (гестхаус)", flag: "🇲🇻", region: "indianocean",
       tagline: "Бунгало у бирюзовой лагуны, бюджетный формат",
-      flightKZT: 350000, hotelUSD: 150, dailyUSD: 55,
+      flightKZT: 350000, hotelUSD: 150, dailyUSD: 55, stars: 3,
       hotelTier: "Гестхаус 3–4★ на местном острове",
       weather: "~+30°C, стабильно тепло круглый год",
       visa: "Виза по прилёту бесплатно",
@@ -584,7 +608,9 @@
     nights: document.getElementById("in-nights"),
     budget: document.getElementById("in-budget"),
     fx: document.getElementById("in-fx"),
+    departure: document.getElementById("in-departure"),
     region: document.getElementById("in-region"),
+    stars: document.getElementById("in-stars"),
     sort: document.getElementById("in-sort"),
     btnCards: document.getElementById("btn-view-cards"),
     btnTable: document.getElementById("btn-view-table"),
@@ -620,9 +646,9 @@
     return n;
   }
 
-  function computeForDestination(dest, adults, nights, fx, budget) {
+  function computeForDestination(dest, adults, nights, fx, budget, departureMultiplier) {
     var rooms = Math.ceil(adults / 2);
-    var flightCost = dest.flightKZT * adults;
+    var flightCost = dest.flightKZT * departureMultiplier * adults;
     var hotelCost = rooms * dest.hotelUSD * fx * nights;
     var dailyCost = adults * nights * dest.dailyUSD * fx;
     var total = flightCost + hotelCost + dailyCost;
@@ -650,6 +676,10 @@
 
   var STATUS_LABEL = { ok: "В бюджете", warn: "Близко к лимиту", over: "Превышает бюджет" };
   var STATUS_ICON = { ok: "✓", warn: "!", over: "✕" };
+
+  function starsText(stars) {
+    return "★".repeat(stars) + "☆".repeat(5 - stars);
+  }
 
   function buildLegend() {
     var html = "";
@@ -679,7 +709,10 @@
         + '      <h3 class="card-title">' + d.flag + " " + d.name + "</h3>"
         + '      <p class="card-tagline">' + d.tagline + "</p>"
         + "    </div>"
-        + '    <span class="region-tag" style="background:' + region.color + '">' + region.label + "</span>"
+        + '    <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">'
+        + '      <span class="region-tag" style="background:' + region.color + '">' + region.label + "</span>"
+        + '      <span title="' + d.stars + '★" style="font-size:0.8rem; color:var(--text-muted);">' + starsText(d.stars) + "</span>"
+        + "    </div>"
         + "  </div>"
         + '  <div class="cost-total">' + tenge(r.total) + "</div>"
         + '  <span class="badge ' + r.status + '">' + STATUS_ICON[r.status] + " " + STATUS_LABEL[r.status] + "</span>"
@@ -711,7 +744,7 @@
       return;
     }
     var html = '<table class="compare-table"><thead><tr>'
-      + "<th>Направление</th><th>Регион</th><th>Итого</th><th>Статус</th>"
+      + "<th>Направление</th><th>Регион</th><th>Категория</th><th>Итого</th><th>Статус</th>"
       + "<th>% бюджета</th><th>Остаток / перебор</th><th>Отель</th><th>Погода</th><th>Виза</th><th>Перелёт</th>"
       + "</tr></thead><tbody>";
     list.forEach(function (r) {
@@ -721,6 +754,7 @@
       html += "<tr>"
         + "<td>" + d.flag + " " + d.name + "</td>"
         + '<td><span class="region-chip"><span class="legend-dot" style="background:' + region.color + '"></span>' + region.label + "</span></td>"
+        + '<td title="' + d.stars + '★">' + starsText(d.stars) + "</td>"
         + '<td class="num">' + tenge(r.total) + "</td>"
         + '<td><span class="badge ' + r.status + '">' + STATUS_ICON[r.status] + " " + STATUS_LABEL[r.status] + "</span></td>"
         + '<td class="num">' + (isFinite(r.percent) ? r.percent.toFixed(0) + "%" : "∞") + "</td>"
@@ -735,12 +769,13 @@
     els.tableView.innerHTML = html;
   }
 
-  function renderSummary(list, rooms) {
+  function renderSummary(list, rooms, departureCity) {
     var inBudget = list.filter(function (r) { return r.status === "ok"; }).length;
     els.summaryBar.innerHTML = ""
       + "<span>Показано направлений: <strong>" + list.length + "</strong></span>"
       + "<span>Укладываются в бюджет: <strong>" + inBudget + " из " + list.length + "</strong></span>"
-      + "<span>Номеров на группу: <strong>" + rooms + "</strong></span>";
+      + "<span>Номеров на группу: <strong>" + rooms + "</strong></span>"
+      + "<span>Вылет из: <strong>" + DEPARTURE_CITIES[departureCity].label + "</strong></span>";
   }
 
   function sortList(list, mode) {
@@ -760,18 +795,22 @@
     var nights = clampPositiveInt(els.nights.value, 1);
     var budget = clampNonNegative(els.budget.value, 0);
     var fx = clampPositive(els.fx.value, 1);
+    var departureCity = DEPARTURE_CITIES[els.departure.value] ? els.departure.value : "almaty";
+    var departureMultiplier = DEPARTURE_CITIES[departureCity].multiplier;
     var regionFilter = els.region.value;
+    var starsFilter = els.stars.value;
     var sortMode = els.sort.value;
 
     var results = destinations
       .filter(function (d) { return regionFilter === "all" || d.region === regionFilter; })
-      .map(function (d) { return computeForDestination(d, adults, nights, fx, budget); });
+      .filter(function (d) { return starsFilter === "all" || d.stars === parseInt(starsFilter, 10); })
+      .map(function (d) { return computeForDestination(d, adults, nights, fx, budget, departureMultiplier); });
 
     results = sortList(results, sortMode);
 
     var rooms = Math.ceil(adults / 2);
 
-    renderSummary(results, rooms);
+    renderSummary(results, rooms, departureCity);
     renderCards(results);
     renderTable(results);
   }
@@ -785,7 +824,7 @@
     els.btnTable.classList.toggle("active", !isCards);
   }
 
-  [els.adults, els.nights, els.budget, els.fx, els.region, els.sort].forEach(function (el) {
+  [els.adults, els.nights, els.budget, els.fx, els.departure, els.region, els.stars, els.sort].forEach(function (el) {
     el.addEventListener("input", update);
     el.addEventListener("change", update);
   });
